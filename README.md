@@ -3,6 +3,9 @@
 A beautiful, customizable browser start page with productivity features. Transform your new tab into a powerful dashboard with shortcuts, tasks, bookmarks, and stunning backgrounds.
 
 ![Poly Tabs Banner](https://img.shields.io/badge/version-1.0.0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+<img width="1827" height="1080" alt="image" src="https://github.com/user-attachments/assets/46f40cc9-5e84-4c7e-8c31-68631cf719b7" />
+<img width="1805" height="954" alt="image" src="https://github.com/user-attachments/assets/47c2d0e0-207a-407b-ad85-6d9430af1148" />
+
 
 ## ✨ Features
 
