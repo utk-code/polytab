@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Poly Tabs</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --bg-gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --bg-gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --bg-gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+      --bg-gradient-5: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+      --bg-gradient-6: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
+      --bg-gradient-7: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      --bg-gradient-8: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%);
+      --bg-gradient-9: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      --bg-gradient-10: linear-gradient(135deg, #ff6e7f 0%, #bfe9ff 100%);
+      --bg-gradient-11: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+      --bg-gradient-12: linear-gradient(135deg, #f093fb 0%, #4facfe 100%);
+      --glass-bg: rgba(17, 25, 40, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.125);
+      --text-primary: #e4e4e7;
+      --text-secondary: #a1a1aa;
+      --accent: #818cf8;
+      --accent-hover: #a5b4fc;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: var(--bg-gradient-1);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      padding: 2rem;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.3), transparent 50%),
+        radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.3), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.3s;
+    }
+
+    body.custom-bg::before {
+      opacity: 0;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      backdrop-filter: blur(16px);
+      background: var(--glass-bg);
+      padding: 1rem 1.5rem;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .header h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #a5b4fc, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    .time-section {
+      text-align: center;
+    }
+
+    .time-display {
+      font-size: 1.5rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .date-display {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .settings-btn {
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid var(--accent);
+      color: var(--text-primary);
+      padding: 0.625rem 1.125rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .settings-btn:hover {
+      background: rgba(99, 102, 241, 0.3);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .right-column {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .panel {
+      backdrop-filter: blur(16px);
+      background: var(--glass-bg);
+      border-radius: 16px;
+      padding: 1.25rem;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      transition: all 0.3s;
+      height: fit-content;
+    }
+
+    .panel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--accent-hover);
+      letter-spacing: -0.3px;
+    }
+
+    .shortcuts-panel {
+      min-height: 300px;
+    }
+
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .shortcut {
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 1rem;
+      border-radius: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      position: relative;
+    }
+
+    .shortcut:hover {
+      background: rgba(99, 102, 241, 0.25);
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .shortcut-icon {
+      font-size: 1.75rem;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(99, 102, 241, 0.2);
+      border-radius: 10px;
+    }
+
+    .shortcut-name {
+      font-size: 0.8rem;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(239, 68, 68, 0.9);
+      border: none;
+      color: white;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: var(--danger);
+      transform: scale(1.1);
+    }
+
+    .shortcut:hover .delete-btn {
+      display: flex;
+    }
+
+    .add-shortcut-btn {
+      background: rgba(99, 102, 241, 0.2);
+      border: 2px dashed var(--accent);
+      padding: 1rem;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent-hover);
+      font-size: 1.5rem;
+      min-height: 88px;
+    }
+
+    .add-shortcut-btn:hover {
+      background: rgba(99, 102, 241, 0.3);
+      transform: scale(1.03);
+      border-color: var(--accent-hover);
+    }
+
+    .todo-item {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      padding: 0.875rem;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: all 0.3s;
+    }
+
+    .todo-item:hover {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .todo-checkbox {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--accent);
+      border-radius: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s;
+      margin-top: 2px;
+    }
+
+    .todo-checkbox:hover {
+      border-color: var(--accent-hover);
+      transform: scale(1.1);
+    }
+
+    .todo-checkbox.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .todo-checkbox.checked::after {
+      content: '✓';
+      color: white;
+      font-size: 0.8rem;
+      font-weight: bold;
+    }
+
+    .todo-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-text {
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+      word-wrap: break-word;
+      line-height: 1.4;
+    }
+
+    .todo-text.completed {
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+
+    .todo-deadline {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .todo-deadline.urgent {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .todo-deadline.soon {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .todo-delete {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 1.1rem;
+      opacity: 0;
+      transition: all 0.3s;
+      padding: 0 0.5rem;
+    }
+
+    .todo-delete:hover {
+      transform: scale(1.2);
+    }
+
+    .todo-item:hover .todo-delete {
+      opacity: 1;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-field {
+      flex: 1;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--text-primary);
+      padding: 0.625rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.15);
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.1);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .add-btn {
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 0.625rem 1.125rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+
+    .add-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(129, 140, 248, 0.4);
+    }
+
+    .add-btn:active {
+      transform: translateY(0);
+    }
+
+    .bookmark-item {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 0.625rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: all 0.3s;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .bookmark-item:hover {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: var(--accent);
+      transform: translateX(4px);
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+    }
+
+    .bookmark-name {
+      font-size: 0.875rem;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bookmark-delete {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-size: 1rem;
+      opacity: 0;
+      transition: all 0.3s;
+      padding: 0.25rem;
+    }
+
+    .bookmark-delete:hover {
+      transform: scale(1.2);
+    }
+
+    .bookmark-item:hover .bookmark-delete {
+      opacity: 1;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(10px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 20px 60px 0 rgba(0, 0, 0, 0.6);
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-title {
+      font-size: 1.4rem;
+      margin-bottom: 1.5rem;
+      color: var(--accent-hover);
+      font-weight: 600;
+      letter-spacing: -0.5px;
+    }
+
+    .form-group {
+      margin-bottom: 1.125rem;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn-cancel {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid var(--danger);
+      color: var(--text-primary);
+      padding: 0.625rem 1.25rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      flex: 1;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .btn-cancel:hover {
+      background: rgba(239, 68, 68, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .bg-selector {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.625rem;
+      margin-top: 1rem;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 0.25rem;
+    }
+
+    .bg-selector::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .bg-selector::-webkit-scrollbar-track {
+      background: rgba(99, 102, 241, 0.1);
+      border-radius: 3px;
+    }
+
+    .bg-selector::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+
+    .bg-option {
+      height: 65px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .bg-option:hover {
+      transform: scale(1.05);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .bg-option.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
+    }
+
+    .bg-option-1 { background: var(--bg-gradient-1); }
+    .bg-option-2 { background: var(--bg-gradient-2); }
+    .bg-option-3 { background: var(--bg-gradient-3); }
+    .bg-option-4 { background: var(--bg-gradient-4); }
+    .bg-option-5 { background: var(--bg-gradient-5); }
+    .bg-option-6 { background: var(--bg-gradient-6); }
+    .bg-option-7 { background: var(--bg-gradient-7); }
+    .bg-option-8 { background: var(--bg-gradient-8); }
+    .bg-option-9 { background: var(--bg-gradient-9); }
+    .bg-option-10 { background: var(--bg-gradient-10); }
+    .bg-option-11 { background: var(--bg-gradient-11); }
+    .bg-option-12 { background: var(--bg-gradient-12); }
+    
+    .bg-option-custom {
+      background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      font-size: 1.75rem;
+    }
+
+    .bg-option-custom-item {
+      position: relative;
+    }
+
+    .custom-bg-delete {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      background: rgba(239, 68, 68, 0.95);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      z-index: 10;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .custom-bg-delete:hover {
+      background: var(--danger);
+      transform: scale(1.15);
+    }
+
+    .bg-option-custom-item:hover .custom-bg-delete {
+      display: flex;
+    }
+
+    .scrollable {
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .scrollable::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .scrollable::-webkit-scrollbar-track {
+      background: rgba(99, 102, 241, 0.1);
+      border-radius: 3px;
+    }
+
+    .scrollable::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 3px;
+    }
+
+    .scrollable::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-hover);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 2rem;
+      z-index: 10;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0.8;
+      transition: opacity 0.3s;
+    }
+
+    .footer:hover {
+      opacity: 1;
+    }
+
+    .footer a {
+      color: var(--accent-hover);
+      text-decoration: none;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .footer a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .custom-bg-input {
+      display: none;
+    }
+
+    .custom-bg-section {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--glass-border);
+    }
+
+    @media (max-width: 1400px) {
+      body {
+        padding: 1.5rem;
+      }
+      
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .right-column {
+        grid-template-columns: 1fr;
+      }
+      
+      .shortcuts-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .shortcuts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>⚡ Poly Tabs</h1>
+      <div class="time-section">
+        <div class="time-display" id="timeDisplay">00:00:00</div>
+        <div class="date-display" id="dateDisplay">Loading...</div>
+      </div>
+      <button class="settings-btn">⚙️ Settings</button>
+    </div>
+
+    <div class="main-grid">
+      <!-- Left Column - Quick Shortcuts -->
+      <div class="left-column">
+        <div class="panel shortcuts-panel">
+          <div class="panel-title">🚀 Quick Shortcuts</div>
+          <div class="shortcuts-grid" id="shortcutsGrid">
+            <!-- Shortcuts will be loaded here -->
+          </div>
+          <div class="add-shortcut-btn">+</div>
+        </div>
+      </div>
+
+      <!-- Right Column - Todos and Bookmarks -->
+      <div class="right-column">
+        <!-- Todo List -->
+        <div class="panel">
+          <div class="panel-title">✓ Tasks & Deadlines</div>
+          <div class="input-group">
+            <input type="text" class="input-field" id="todoInput" placeholder="Add a task...">
+            <input type="datetime-local" class="input-field" id="todoDeadline" style="max-width: 160px;">
+            <button class="add-btn">+</button>
+          </div>
+          <div class="scrollable" id="todoList">
+            <!-- Todos will be loaded here -->
+          </div>
+        </div>
+
+        <!-- Bookmarks -->
+        <div class="panel">
+          <div class="panel-title">📚 Bookmarks</div>
+          <div class="input-group">
+            <input type="text" class="input-field" id="bookmarkName" placeholder="Name">
+            <input type="url" class="input-field" id="bookmarkUrl" placeholder="URL">
+            <button class="add-btn">+</button>
+          </div>
+          <div class="scrollable" id="bookmarkList">
+            <!-- Bookmarks will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Shortcut Modal -->
+  <div class="modal" id="addShortcutModal">
+    <div class="modal-content">
+      <div class="modal-title">Add Quick Shortcut</div>
+      <div class="form-group">
+        <label class="form-label">Name</label>
+        <input type="text" class="input-field" id="shortcutName" placeholder="e.g., GitHub">
+      </div>
+      <div class="form-group">
+        <label class="form-label">URL</label>
+        <input type="url" class="input-field" id="shortcutUrl" placeholder="https://github.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Icon (emoji)</label>
+        <input type="text" class="input-field" id="shortcutIcon" placeholder="🐙" maxlength="2">
+      </div>
+      <div class="modal-buttons">
+        <button class="btn-cancel">Cancel</button>
+        <button class="add-btn" style="flex: 1;">Add Shortcut</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="settingsModal">
+    <div class="modal-content">
+      <div class="modal-title">⚙️ Settings</div>
+      <div class="form-group">
+        <label class="form-label">Choose Background Gradient</label>
+        <div class="bg-selector">
+          <div class="bg-option bg-option-1"></div>
+          <div class="bg-option bg-option-2"></div>
+          <div class="bg-option bg-option-3"></div>
+          <div class="bg-option bg-option-4"></div>
+          <div class="bg-option bg-option-5"></div>
+          <div class="bg-option bg-option-6"></div>
+          <div class="bg-option bg-option-7"></div>
+          <div class="bg-option bg-option-8"></div>
+          <div class="bg-option bg-option-9"></div>
+          <div class="bg-option bg-option-10"></div>
+          <div class="bg-option bg-option-11"></div>
+          <div class="bg-option bg-option-12"></div>
+          <div class="bg-option bg-option-custom" id="customBgOption">🖼️</div>
+        </div>
+      </div>
+      <div class="custom-bg-section">
+        <label class="form-label">Or Upload Custom Background Image</label>
+        <input type="file" class="custom-bg-input" id="customBgInput" accept="image/*">
+        <button class="add-btn" id="uploadBgBtn" style="width: 100%; margin-top: 0.5rem;">📁 Choose Image</button>
+      </div>
+      <div class="modal-buttons">
+        <button class="add-btn" style="flex: 1;">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Created by</span>
+    <a href="https://github.com/utk-code" target="_blank" rel="noopener">@utk-code</a>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

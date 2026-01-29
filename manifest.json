@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Poly Tabs",
+  "version": "1.0.0",
+  "description": "Modern developer dashboard with shortcuts, todos, and bookmarks",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
